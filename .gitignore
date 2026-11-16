@@ -1,0 +1,22 @@
+# .NET build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# SQLite database (local only)
+*.db
+*.db-shm
+*.db-wal
+
+# User secrets & local config
+appsettings.Development.json
+appsettings.Local.json
+
+# Rider / JetBrains
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
