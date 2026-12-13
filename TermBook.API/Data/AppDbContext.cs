@@ -14,6 +14,7 @@ public class AppDbContext : DbContext
     public DbSet<Service> Services => Set<Service>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<BusinessConfig> BusinessConfigs => Set<BusinessConfig>();
+    public DbSet<Customer> Customers => Set<Customer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -39,6 +40,21 @@ public class AppDbContext : DbContext
                   .WithMany(s => s.Appointments)
                   .HasForeignKey(a => a.ServiceId)
                   .OnDelete(DeleteBehavior.Restrict);
+
+            // Customer → Appointments ilişkisi (1:N, opsiyonel)
+            entity.HasOne(a => a.Customer)
+                  .WithMany(c => c.Appointments)
+                  .HasForeignKey(a => a.CustomerId)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // ----- Customer -----
+        modelBuilder.Entity<Customer>(entity =>
+        {
+            entity.HasKey(c => c.Id);
+            entity.HasIndex(c => c.TelegramChatId).IsUnique();
+            entity.Property(c => c.FullName).IsRequired().HasMaxLength(100);
+            entity.Property(c => c.Phone).IsRequired().HasMaxLength(20);
         });
 
         // ----- BusinessConfig -----

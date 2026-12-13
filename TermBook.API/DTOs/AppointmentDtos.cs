@@ -7,7 +7,8 @@ public record AppointmentCreateDto(
     string   CustomerName,
     string   CustomerPhone,
     int      ServiceId,
-    DateTime StartTime         // UTC olarak beklenir
+    DateTime StartTime,        // UTC olarak beklenir
+    long?    TelegramChatId = null
 );
 
 /// <summary>Randevu yanıt modeli</summary>
@@ -26,5 +27,12 @@ public record AppointmentDto(
 public record AvailableSlotDto(
     DateTime Start,
     DateTime End
+);
+
+/// <summary>Gün içi zaman dilimi ve doluluk durumu (müsait / dolu)</summary>
+public record DaySlotStatusDto(
+    DateTime Start,
+    DateTime End,
+    bool     IsAvailable
 );
 

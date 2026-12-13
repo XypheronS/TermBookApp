@@ -23,6 +23,9 @@ namespace TermBook.API.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("CustomerName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -46,6 +49,8 @@ namespace TermBook.API.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
 
                     b.HasIndex("ServiceId");
 
@@ -77,6 +82,36 @@ namespace TermBook.API.Data.Migrations
                     b.ToTable("BusinessConfigs");
                 });
 
+            modelBuilder.Entity("TermBook.API.Models.Customer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("TelegramChatId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TelegramChatId")
+                        .IsUnique();
+
+                    b.ToTable("Customers");
+                });
+
             modelBuilder.Entity("TermBook.API.Models.Service", b =>
                 {
                     b.Property<int>("Id")
@@ -101,13 +136,25 @@ namespace TermBook.API.Data.Migrations
 
             modelBuilder.Entity("TermBook.API.Models.Appointment", b =>
                 {
+                    b.HasOne("TermBook.API.Models.Customer", "Customer")
+                        .WithMany("Appointments")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("TermBook.API.Models.Service", "Service")
                         .WithMany("Appointments")
                         .HasForeignKey("ServiceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("Customer");
+
                     b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("TermBook.API.Models.Customer", b =>
+                {
+                    b.Navigation("Appointments");
                 });
 
             modelBuilder.Entity("TermBook.API.Models.Service", b =>

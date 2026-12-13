@@ -16,6 +16,9 @@ public class Appointment
     /// <summary>Alınan hizmetin ID'si</summary>
     public int ServiceId { get; set; }
 
+    /// <summary>Varsa ilişkili müşteri kaydının ID'si</summary>
+    public int? CustomerId { get; set; }
+
     /// <summary>Randevunun başlangıç tarihi ve saati (UTC)</summary>
     public DateTime StartTime { get; set; }
 
@@ -32,6 +35,9 @@ public class Appointment
 
     /// <summary>Alınan hizmet (Navigation Property)</summary>
     public Service? Service { get; set; }
+
+    /// <summary>Kayıtlı müşteri (Navigation Property)</summary>
+    public Customer? Customer { get; set; }
 }
 
 /// <summary>

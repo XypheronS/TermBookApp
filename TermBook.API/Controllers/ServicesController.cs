@@ -42,14 +42,8 @@ public class ServicesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ServiceDto>> Create(ServiceCreateDto dto)
     {
-        if (string.IsNullOrWhiteSpace(dto.Name))
-            return BadRequest("Hizmet adı boş olamaz.");
-
-        if (dto.DurationMinutes <= 0)
-            return BadRequest("Hizmet süresi 0'dan büyük olmalıdır.");
-
-        if (dto.Price < 0)
-            return BadRequest("Fiyat negatif olamaz.");
+        if (ValidateService(dto.Name, dto.DurationMinutes, dto.Price) is { } error)
+            return BadRequest(error);
 
         var service = new Service
         {
@@ -63,6 +57,37 @@ public class ServicesController : ControllerBase
 
         var result = new ServiceDto(service.Id, service.Name, service.DurationMinutes, service.Price);
         return CreatedAtAction(nameof(GetById), new { id = service.Id }, result);
+    }
+
+    // PUT api/services/{id}
+    /// <summary>Mevcut hizmetin adını, süresini veya fiyatını günceller.</summary>
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<ServiceDto>> Update(int id, ServiceUpdateDto dto)
+    {
+        if (ValidateService(dto.Name, dto.DurationMinutes, dto.Price) is { } error)
+            return BadRequest(error);
+
+        var service = await _db.Services.FindAsync(id);
+        if (service is null) return NotFound();
+
+        service.Name            = dto.Name.Trim();
+        service.DurationMinutes = dto.DurationMinutes;
+        service.Price           = dto.Price;
+
+        await _db.SaveChangesAsync();
+
+        return Ok(new ServiceDto(service.Id, service.Name, service.DurationMinutes, service.Price));
+    }
+
+    private static string? ValidateService(string name, int durationMinutes, decimal price)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return "Hizmet adı boş olamaz.";
+        if (durationMinutes <= 0)
+            return "Hizmet süresi 0'dan büyük olmalıdır.";
+        if (price < 0)
+            return "Fiyat negatif olamaz.";
+        return null;
     }
 
     // DELETE api/services/{id}
