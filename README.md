@@ -1,4 +1,4 @@
-# TermBook — Randevu & Hizmet Yönetim Sistemi
+# TermBook — Randevu & Hizmet Yönetim Sistemi & Berber Randevu Sistemi
 
 ASP.NET Core 8 Web API + Entity Framework Core (SQLite)
 
